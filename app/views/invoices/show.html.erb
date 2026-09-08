@@ -1,0 +1,58 @@
+<% content_for :title, "Invoice #{@invoice.number}" %>
+
+<header class="page-header">
+  <div>
+    <h1>Invoice <%= @invoice.number %></h1>
+    <p>
+      <%= @invoice.client_name %>
+      <% if @invoice.issued_on %>· Issued <%= l @invoice.issued_on, format: :long %><% end %>
+      <% if @invoice.due_on %>· Due <%= l @invoice.due_on, format: :long %><% end %>
+    </p>
+  </div>
+  <span class="status status--<%= @invoice.status %>"><%= @invoice.status.humanize %></span>
+</header>
+
+<table class="invoice-lines">
+  <thead>
+    <tr>
+      <th>Description</th>
+      <th class="amount">Amount</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @invoice.line_items.each do |line| %>
+      <tr>
+        <td><%= line.description %></td>
+        <td class="amount"><%= number_to_currency line.amount %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<table class="invoice-totals">
+  <tr>
+    <th>Subtotal</th>
+    <td class="amount"><%= number_to_currency @invoice.subtotal %></td>
+  </tr>
+  <% if @invoice.discounted? %>
+    <tr>
+      <th>Discount (<%= number_to_percentage @invoice.discount_percent, strip_insignificant_zeros: true %>)</th>
+      <td class="amount">&minus;<%= number_to_currency @invoice.discount_total %></td>
+    </tr>
+  <% end %>
+  <tr class="invoice-totals__total">
+    <th>Total</th>
+    <td class="amount"><%= number_to_currency @invoice.total %></td>
+  </tr>
+</table>
+
+<% if @invoice.notes.present? %>
+  <section class="invoice-notes"><%= simple_format @invoice.notes %></section>
+<% end %>
+
+<footer class="actions">
+  <%= link_to "Download PDF", invoice_path(@invoice, format: :pdf) %>
+  <% if @invoice.draft? %>
+    <%= button_to "Send to #{@invoice.client_email.presence || "client"}", deliver_invoice_path(@invoice) %>
+  <% end %>
+</footer>

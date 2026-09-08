@@ -1,0 +1,36 @@
+<% content_for :title, "Team" %>
+
+<header class="page-header">
+  <h1>Team</h1>
+  <p>
+    <%= pluralize current_account.seats_used, "person" %> ·
+    <%= current_account.seat_limit ? "#{current_account.seat_limit} seats" : "unlimited seats" %>
+    on the <%= current_account.current_plan %> plan
+  </p>
+</header>
+
+<table>
+  <% @memberships.each do |membership| %>
+    <tr>
+      <td><%= membership.user.name %></td>
+      <td><%= membership.user.email %></td>
+      <td><%= membership.role.humanize %></td>
+      <td>
+        <% if current_membership.billing_access? && membership != current_membership %>
+          <%= button_to "Remove", membership_path(membership), method: :delete,
+                form: { data: { turbo_confirm: "Remove #{membership.user.name} from #{current_account.name}?" } } %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+</table>
+
+<% if current_membership.billing_access? %>
+  <h2>Add someone</h2>
+  <%= form_with scope: :membership, url: memberships_path do |form| %>
+    <%= form.text_field :name, placeholder: "Name", required: true %>
+    <%= form.email_field :email, placeholder: "Email", required: true %>
+    <%= form.select :role, Membership::ROLES.map { |role| [ role.humanize, role ] }, selected: "member" %>
+    <%= form.submit "Add" %>
+  <% end %>
+<% end %>

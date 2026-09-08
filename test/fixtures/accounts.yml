@@ -1,0 +1,14 @@
+bluegate:
+  id: 30117
+  name: Bluegate Studio
+  plan: growth
+
+harlow:
+  id: 48213
+  name: "Harlow & Co"
+  plan: starter
+
+northpeak:
+  id: 52240
+  name: Northpeak Logistics
+  plan: scale

@@ -1,0 +1,33 @@
+:root {
+  --ink: #1f2a24;
+  --muted: #5d6b63;
+  --leaf: #2f7d4f;
+  --line: #dfe6e1;
+}
+
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: var(--ink); }
+main { max-width: 960px; margin: 0 auto; padding: 24px; }
+
+.app-nav { display: flex; gap: 16px; align-items: center; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.app-nav form { margin-left: auto; }
+.subnav { display: flex; gap: 16px; margin-bottom: 24px; }
+
+.page-header { display: flex; justify-content: space-between; align-items: baseline; }
+.flash { margin: 0; padding: 8px 24px; background: #eef6f0; }
+.flash--alert { background: #fbeaea; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+.amount { text-align: right; font-variant-numeric: tabular-nums; }
+
+.invoice-totals { width: auto; margin-left: auto; margin-top: 16px; }
+.invoice-totals__total { font-weight: 600; }
+
+.status { padding: 2px 8px; border-radius: 999px; background: var(--line); font-size: 13px; }
+.status--paid { background: #d8efdf; color: var(--leaf); }
+
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.plan { border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.plan--current { border-color: var(--leaf); }
+
+.hint { color: var(--muted); font-size: 13px; }

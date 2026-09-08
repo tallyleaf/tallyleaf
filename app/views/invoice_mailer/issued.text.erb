@@ -1,0 +1,8 @@
+Hello,
+
+<%= @invoice.account.name %> has sent you invoice <%= @invoice.number %> for <%= number_to_currency @invoice.total %><%= ", due #{@invoice.due_on.to_fs(:long)}" if @invoice.due_on %>.
+
+The invoice is attached as a PDF.
+
+--
+Sent with Tallyleaf on behalf of <%= @invoice.account.name %>.

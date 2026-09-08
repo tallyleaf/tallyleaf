@@ -1,0 +1,33 @@
+<% content_for :title, "Invoices" %>
+
+<header class="page-header">
+  <h1>Invoices</h1>
+  <%= link_to "New invoice", new_invoice_path %>
+</header>
+
+<% if @invoices.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Number</th>
+        <th>Client</th>
+        <th>Issued</th>
+        <th>Status</th>
+        <th class="amount">Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @invoices.each do |invoice| %>
+        <tr>
+          <td><%= link_to invoice.number, invoice %></td>
+          <td><%= invoice.client_name %></td>
+          <td><%= invoice.issued_on ? l(invoice.issued_on) : "—" %></td>
+          <td><span class="status status--<%= invoice.status %>"><%= invoice.status.humanize %></span></td>
+          <td class="amount"><%= number_to_currency invoice.total %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No invoices yet. <%= link_to "Write your first one", new_invoice_path %>.</p>
+<% end %>

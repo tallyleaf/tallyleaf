@@ -1,0 +1,18 @@
+fernhill_brand_refresh:
+  account: bluegate
+  number: INV-0041
+  client_name: Fernhill Coffee Roasters
+  client_email: accounts@fernhillcoffee.example
+  discount_percent: 10
+  status: sent
+  issued_on: 2026-11-28
+  due_on: 2026-12-28
+  sent_at: 2026-11-28 15:04:00
+
+orchard_care_plan:
+  account: bluegate
+  number: INV-0042
+  client_name: Orchard Lane Dental
+  client_email: office@orchardlanedental.example
+  discount_percent: 0
+  status: draft

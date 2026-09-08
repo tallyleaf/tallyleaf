@@ -1,0 +1,52 @@
+<% content_for :title, "New invoice" %>
+
+<h1>New invoice</h1>
+
+<%= form_with model: @invoice do |form| %>
+  <% if @invoice.errors.any? %>
+    <ul class="errors">
+      <% @invoice.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <p>
+    <%= form.label :client_name, "Client" %>
+    <%= form.text_field :client_name, required: true %>
+  </p>
+  <p>
+    <%= form.label :client_email, "Client's email" %>
+    <%= form.email_field :client_email %>
+  </p>
+  <p>
+    <%= form.label :issued_on, "Issued" %>
+    <%= form.date_field :issued_on %>
+    <%= form.label :due_on, "Due" %>
+    <%= form.date_field :due_on %>
+  </p>
+
+  <fieldset>
+    <legend>Lines</legend>
+    <%= form.fields_for :line_items do |line| %>
+      <p>
+        <%= line.hidden_field :position %>
+        <%= line.text_field :description, placeholder: "Description" %>
+        <%= line.number_field :amount, step: "0.01", min: 0, placeholder: "0.00" %>
+      </p>
+    <% end %>
+  </fieldset>
+
+  <p>
+    <%= form.label :discount_percent, "Discount (%)" %>
+    <%= form.number_field :discount_percent, step: "0.01", min: 0, max: 100 %>
+    <span class="hint">Taken off the whole invoice.</span>
+  </p>
+
+  <p>
+    <%= form.label :notes %>
+    <%= form.text_area :notes, rows: 3 %>
+  </p>
+
+  <%= form.submit "Save draft" %>
+<% end %>

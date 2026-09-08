@@ -1,0 +1,23 @@
+brand_identity:
+  invoice: fernhill_brand_refresh
+  position: 1
+  description: Brand identity design
+  amount: 800.00
+
+brand_guidelines:
+  invoice: fernhill_brand_refresh
+  position: 2
+  description: Brand guidelines document
+  amount: 400.00
+
+care_plan:
+  invoice: orchard_care_plan
+  position: 1
+  description: Website care plan, December
+  amount: 650.00
+
+hosting:
+  invoice: orchard_care_plan
+  position: 2
+  description: Managed hosting, December
+  amount: 49.50

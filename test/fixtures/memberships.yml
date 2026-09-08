@@ -1,0 +1,50 @@
+maya_bluegate:
+  account: bluegate
+  user: maya
+  role: owner
+
+nina_bluegate:
+  account: bluegate
+  user: nina
+  role: billing_admin
+
+theo_bluegate:
+  account: bluegate
+  user: theo
+  role: member
+
+# Harlow & Co is on Starter with all five seats taken.
+june_harlow:
+  account: harlow
+  user: june
+  role: owner
+
+ollie_harlow:
+  account: harlow
+  user: ollie
+  role: member
+
+kai_harlow:
+  account: harlow
+  user: kai
+  role: member
+
+rae_harlow:
+  account: harlow
+  user: rae
+  role: member
+
+ben_harlow:
+  account: harlow
+  user: ben
+  role: member
+
+dev_northpeak:
+  account: northpeak
+  user: dev
+  role: owner
+
+lena_northpeak:
+  account: northpeak
+  user: lena
+  role: member

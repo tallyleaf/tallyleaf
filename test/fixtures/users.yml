@@ -1,0 +1,54 @@
+<% password_digest = BCrypt::Password.create("password", cost: BCrypt::Engine::MIN_COST) %>
+
+# Bluegate Studio
+maya:
+  name: Maya Chen
+  email: maya@bluegate.example
+  password_digest: <%= password_digest %>
+
+nina:
+  name: Nina Petrov
+  email: nina@bluegate.example
+  password_digest: <%= password_digest %>
+
+theo:
+  name: Theo Lindqvist
+  email: theo@bluegate.example
+  password_digest: <%= password_digest %>
+
+# Harlow & Co
+june:
+  name: June Harlow
+  email: june@harlowandco.example
+  password_digest: <%= password_digest %>
+
+ollie:
+  name: Ollie Brandt
+  email: ollie@harlowandco.example
+  password_digest: <%= password_digest %>
+
+kai:
+  name: Kai Morgan
+  email: kai@harlowandco.example
+  password_digest: <%= password_digest %>
+
+rae:
+  name: Rae Castillo
+  email: rae@harlowandco.example
+  password_digest: <%= password_digest %>
+
+ben:
+  name: Ben Adeyemi
+  email: ben@harlowandco.example
+  password_digest: <%= password_digest %>
+
+# Northpeak Logistics
+dev:
+  name: Dev Malhotra
+  email: dev@northpeak.example
+  password_digest: <%= password_digest %>
+
+lena:
+  name: Lena Fischer
+  email: lena@northpeak.example
+  password_digest: <%= password_digest %>
