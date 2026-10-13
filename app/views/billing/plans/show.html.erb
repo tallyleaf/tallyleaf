@@ -1,0 +1,29 @@
+<% content_for :title, "Billing · Plan" %>
+
+<h1>Billing</h1>
+<%= render "billing/nav" %>
+
+<section>
+  <h2>Your plan: <%= current_account.current_plan %></h2>
+  <% if @subscription&.payment_pending? %>
+    <p class="notice">Your last payment hasn't gone through yet. A plan change takes effect once it's paid.</p>
+  <% end %>
+</section>
+
+<section class="plans">
+  <% @plans.each do |plan| %>
+    <article class="plan <%= "plan--current" if plan.name == current_account.plan %>">
+      <h3><%= plan %></h3>
+      <p><%= number_to_currency plan.monthly_price, precision: 0 %> a month</p>
+      <p><%= plan.unlimited_seats? ? "Unlimited seats" : "#{plan.seat_limit} seats" %></p>
+
+      <% if plan.name == current_account.plan %>
+        <p>Current plan</p>
+      <% else %>
+        <%= button_to "Switch to #{plan}", billing_plan_path, method: :patch, params: { plan: plan.name } %>
+      <% end %>
+    </article>
+  <% end %>
+</section>
+
+<p class="hint">Upgrades are charged straight away, prorated to your next billing date.</p>

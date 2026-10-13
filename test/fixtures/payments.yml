@@ -1,0 +1,8 @@
+bluegate_november:
+  account: bluegate
+  stripe_invoice_id: in_1QxBluegateNov2026
+  amount: 249.00
+  currency: usd
+  status: paid
+  description: 1 × Growth (at $249.00 / month)
+  paid_at: 2026-11-03 09:12:44

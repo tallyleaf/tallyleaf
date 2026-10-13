@@ -23,4 +23,13 @@ class ApplicationController < ActionController::Base
     def require_sign_in
       redirect_to new_session_path unless current_membership
     end
+
+    # Billing (the plan, receipts, the payment method) is for owners and
+    # billing admins. Members can still create and send invoices.
+    def require_billing_access
+      return if current_membership.billing_access?
+
+      render "shared/forbidden", status: :forbidden,
+        locals: { message: "Only owners and billing admins can see billing." }
+    end
 end

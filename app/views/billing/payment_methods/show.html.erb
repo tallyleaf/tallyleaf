@@ -1,0 +1,17 @@
+<% content_for :title, "Billing · Payment method" %>
+
+<h1>Billing</h1>
+<%= render "billing/nav" %>
+
+<% if @card %>
+  <p>
+    <%= @card.brand.titleize %> ending in <%= @card.last4 %>,
+    expires <%= format("%02d/%d", @card.exp_month, @card.exp_year) %>
+  </p>
+  <p><%= link_to "Change card", edit_billing_payment_method_path %></p>
+<% else %>
+  <p>No card on file.</p>
+  <p><%= link_to "Add a card", edit_billing_payment_method_path %></p>
+<% end %>
+
+<p class="hint">Stripe keeps your card details. Tallyleaf never stores or sees the full card number.</p>

@@ -10,15 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_08_19_103344) do
+ActiveRecord::Schema[8.0].define(version: 2026_10_06_142217) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "accounts", force: :cascade do |t|
     t.string "name", null: false
     t.string "plan", default: "starter", null: false
+    t.string "stripe_customer_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["stripe_customer_id"], name: "index_accounts_on_stripe_customer_id", unique: true
   end
 
   create_table "invoices", force: :cascade do |t|
@@ -58,6 +60,33 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_19_103344) do
     t.index ["user_id"], name: "index_memberships_on_user_id"
   end
 
+  create_table "payments", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "stripe_invoice_id", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "currency", default: "usd", null: false
+    t.string "status", null: false
+    t.string "description"
+    t.string "card_authentication"
+    t.datetime "paid_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "paid_at"], name: "index_payments_on_account_id_and_paid_at"
+    t.index ["stripe_invoice_id"], name: "index_payments_on_stripe_invoice_id", unique: true
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.string "stripe_subscription_id", null: false
+    t.string "plan", null: false
+    t.string "status", null: false
+    t.datetime "current_period_end"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_subscriptions_on_account_id", unique: true
+    t.index ["stripe_subscription_id"], name: "index_subscriptions_on_stripe_subscription_id", unique: true
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -71,4 +100,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_08_19_103344) do
   add_foreign_key "line_items", "invoices"
   add_foreign_key "memberships", "accounts"
   add_foreign_key "memberships", "users"
+  add_foreign_key "payments", "accounts"
+  add_foreign_key "subscriptions", "accounts"
 end

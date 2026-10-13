@@ -14,6 +14,9 @@ gem "solid_queue"
 gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2"
 
+# Tallyleaf's own subscriptions
+gem "stripe", "~> 12.6"
+
 group :development, :test do
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"
   gem "rubocop-rails-omakase", require: false

@@ -1,0 +1,36 @@
+<% content_for :title, "Billing · Receipts" %>
+
+<h1>Billing</h1>
+<%= render "billing/nav" %>
+
+<p>What Tallyleaf has charged <%= current_account.name %> for its plan.</p>
+
+<% if @payments.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th class="amount">Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @payments.each do |payment| %>
+        <tr>
+          <td><%= l payment.paid_at.to_date, format: :long %></td>
+          <td>
+            <%= payment.description %>
+            <% if payment.card_authenticated? %>
+              <br><small class="hint">Card authenticated (3-D Secure)</small>
+            <% end %>
+          </td>
+          <td class="amount"><%= number_to_currency payment.amount %></td>
+          <td><%= link_to "PDF", billing_receipt_path(payment) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No payments yet.</p>
+<% end %>

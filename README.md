@@ -4,6 +4,10 @@ Invoicing and billing for small agencies and studios. A studio (an
 **account**) writes invoices to its own clients, sends them by email with a
 PDF attached, and keeps track of what has been paid.
 
+Tallyleaf charges each account a monthly subscription for its plan, through
+Stripe. In the product those charges are **receipts** (Billing → Receipts),
+so they are never confused with the invoices an account sends its clients.
+
 Production: https://app.tallyleaf.example
 
 ## Plans and seats
@@ -15,8 +19,9 @@ Production: https://app.tallyleaf.example
 | Scale   | Unlimited | $799/mo  |
 
 Every person in an account (a membership) takes a seat. `Plan`
-(`app/models/plan.rb`) is the list of plans; `accounts.plan` names the one an
-account is on, and that sets its seat limit. Adding someone past the limit is
+(`app/models/plan.rb`) is the list of plans and their Stripe prices;
+`accounts.plan` names the one an account is on, and that sets its seat limit
+(`Account#seat_limit`, `#seats_available?`). Adding someone past the limit is
 refused with a prompt to upgrade.
 
 ## Roles
@@ -24,17 +29,24 @@ refused with a prompt to upgrade.
 Each membership has a role:
 
 - **owner**: everything.
-- **billing_admin**: everything an owner can do with billing and the team.
-- **member**: creates and sends invoices.
+- **billing_admin**: billing (plan, receipts, payment method) and the team,
+  as an owner can.
+- **member**: creates and sends invoices. No billing.
 
 `Membership#billing_access?` is true for owners and billing admins.
+`ApplicationController#require_billing_access` guards every billing page and
+answers anyone else with a 403.
 
 ## Layout
 
-    app/models/        Account, Membership, User, Plan, Invoice, LineItem
-    app/controllers/   invoices, team (memberships), sessions
-    app/pdfs/          InvoicePdf (Prawn)
-    app/mailers/       InvoiceMailer
+    app/models/                Account, Membership, User, Plan, Invoice, LineItem,
+                               Subscription, Payment
+    app/controllers/           invoices, team (memberships), sessions
+    app/controllers/billing/   plan, receipts, payment method
+    app/controllers/webhooks/  Stripe webhooks
+    app/services/billing/      SubscriptionSync
+    app/pdfs/                  InvoicePdf (Prawn)
+    app/mailers/               InvoiceMailer
 
 ## Invoices
 
@@ -44,9 +56,41 @@ invoice page, the PDF and the email. Amounts are decimals, rounded to the cent.
 
 Numbers run `INV-0001`, `INV-0002`, ... per account.
 
+## Billing and the Stripe sync
+
+Stripe holds each account's subscription and card. We never see or store a
+card number: Billing → Payment method shows the brand, last four digits and
+expiry, and changes the card on Stripe's billing portal.
+
+What we keep:
+
+- `subscriptions`: the Stripe subscription's id, the plan its price is for,
+  and its status.
+- `payments`: one per paid Stripe invoice, listed as receipts, including
+  whether the card needed authenticating (3-D Secure).
+- `accounts.plan`: the plan the account is on, which sets its seat limit.
+
+Changing plan (`Billing::PlansController`) moves the Stripe subscription to
+the new price and charges the prorated difference at once. It does not
+change `accounts.plan`; that follows from Stripe's webhooks, in
+`Billing::SubscriptionSync`:
+
+- `customer.subscription.created` and `.updated` record the subscription's
+  plan and status. When the price changed and the payment isn't pending, the
+  account moves to the new plan.
+- `invoice.payment_succeeded` records the payment.
+
+Webhooks arrive at `POST /webhooks/stripe`, signed with the endpoint's secret
+(`credentials.stripe.webhook_secret`). Stripe can send an event twice or out
+of order; handling one twice changes nothing.
+
 ## Development
 
     bundle install
     bin/rails db:prepare
     bin/rails server
     bin/rails test
+
+To receive webhooks locally:
+
+    stripe listen --forward-to localhost:3000/webhooks/stripe

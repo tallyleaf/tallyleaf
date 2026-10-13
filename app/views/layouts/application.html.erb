@@ -14,6 +14,9 @@
         <strong><%= current_account.name %></strong>
         <%= link_to "Invoices", invoices_path %>
         <%= link_to "Team", memberships_path %>
+        <% if current_membership.billing_access? %>
+          <%= link_to "Billing", billing_plan_path %>
+        <% end %>
         <%= button_to "Sign out", session_path, method: :delete %>
       </nav>
     <% end %>

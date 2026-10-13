@@ -2,6 +2,8 @@ class Account < ApplicationRecord
   has_many :memberships, dependent: :destroy
   has_many :users, through: :memberships
   has_many :invoices, dependent: :destroy
+  has_many :payments, dependent: :destroy
+  has_one :subscription, dependent: :destroy
 
   validates :name, presence: true
   validates :plan, inclusion: { in: Plan.names }
