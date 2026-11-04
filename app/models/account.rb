@@ -25,4 +25,13 @@ class Account < ApplicationRecord
   def seats_available?
     seat_limit.nil? || seats_used < seat_limit
   end
+
+  # INV-0001, INV-0002, ... per account. Locks the account row until the
+  # caller's transaction ends, so two invoices saved at the same moment take
+  # turns instead of both taking the same number (2.13.1).
+  def next_invoice_number!
+    lock!
+    last = invoices.maximum(:number).to_s.delete_prefix("INV-").to_i
+    format("INV-%04d", last + 1)
+  end
 end

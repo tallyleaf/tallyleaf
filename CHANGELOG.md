@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.13.1
+
+- Fixed: two invoices saved at the same moment could be given the same number.
+
 ## 2.13.0
 
 - Downgrading is refused while the team has more people than the new plan allows, with how many to remove first.

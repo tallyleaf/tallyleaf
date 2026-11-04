@@ -47,6 +47,7 @@ answers anyone else with a 403.
     app/services/billing/      SubscriptionSync
     app/pdfs/                  InvoicePdf (Prawn)
     app/mailers/               InvoiceMailer
+    scripts/                   one-off data repairs (see scripts/README.md)
 
 ## Invoices
 
@@ -54,7 +55,8 @@ An invoice has lines and an optional percentage discount on the whole invoice.
 `Invoice#subtotal`, `#discount_total` and `#total` are the figures on the
 invoice page, the PDF and the email. Amounts are decimals, rounded to the cent.
 
-Numbers run `INV-0001`, `INV-0002`, ... per account.
+Numbers run `INV-0001`, `INV-0002`, ... per account, taken under a lock on
+the account row (`Account#next_invoice_number!`).
 
 ## Billing and the Stripe sync
 
@@ -83,6 +85,14 @@ change `accounts.plan`; that follows from Stripe's webhooks, in
 Webhooks arrive at `POST /webhooks/stripe`, signed with the endpoint's secret
 (`credentials.stripe.webhook_secret`). Stripe can send an event twice or out
 of order; handling one twice changes nothing.
+
+## Data repairs
+
+When a bug has left records wrong, the code is fixed first, then the accounts
+it affected are repaired with a one-off script in `scripts/`, written for the
+support ticket that reported it. [scripts/README.md](scripts/README.md) has
+the naming, how to run one, and the rules every script follows (dry run by
+default, scoped to named accounts, idempotent, one transaction).
 
 ## Development
 

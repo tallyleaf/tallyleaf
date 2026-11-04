@@ -19,4 +19,9 @@ class AccountTest < ActiveSupport::TestCase
   test "Scale never runs out of seats" do
     assert accounts(:northpeak).seats_available?
   end
+
+  test "the next invoice number follows the account's highest" do
+    assert_equal "INV-0043", accounts(:bluegate).next_invoice_number!
+    assert_equal "INV-0001", accounts(:harlow).next_invoice_number!
+  end
 end

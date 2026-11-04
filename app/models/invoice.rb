@@ -45,9 +45,7 @@ class Invoice < ApplicationRecord
   end
 
   private
-    # INV-0001, INV-0002, ... per account.
     def assign_number
-      last = account.invoices.maximum(:number).to_s.delete_prefix("INV-").to_i
-      self.number = format("INV-%04d", last + 1)
+      self.number = account.next_invoice_number!
     end
 end
