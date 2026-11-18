@@ -12,7 +12,7 @@ module Billing
     EVENTS = %w[
       customer.subscription.created
       customer.subscription.updated
-      invoice.payment_succeeded
+      invoice.paid
     ].freeze
 
     def self.handles?(event_type)
@@ -31,8 +31,8 @@ module Billing
       case @event.type
       when "customer.subscription.created", "customer.subscription.updated"
         subscription_changed(@event.data.object)
-      when "invoice.payment_succeeded"
-        payment_succeeded(@event.data.object)
+      when "invoice.paid"
+        invoice_paid(@event.data.object)
       end
     end
 
@@ -50,11 +50,17 @@ module Billing
           current_period_end: Time.zone.at(stripe_subscription.current_period_end)
         )
 
-        # Renewals and card changes update the subscription too. Only a new
-        # price changes the plan.
+        # Renewals and card changes update the subscription too, and they
+        # must not move the account: support puts accounts on a plan by hand
+        # (a trial of Scale, a plan agreed with sales), and a renewal would
+        # undo that. Only a new price changes the plan.
         return unless price_changed?
 
-        # Don't hand over a bigger plan before it's paid for.
+        # An upgrade whose payment needs card authentication (3-D Secure)
+        # sends this event with the new price while the payment is still
+        # incomplete (status past_due). The customer hasn't paid for the new
+        # plan yet, and may never, so the account keeps its current plan
+        # until invoice_paid applies the new one.
         return if subscription.payment_pending?
 
         apply_plan(account, plan)
@@ -67,13 +73,46 @@ module Billing
         previous.key?(:items)
       end
 
-      def payment_succeeded(stripe_invoice)
+      # Records the payment, and applies the plan when the invoice paid for a
+      # change of plan.
+      #
+      # This is what moves an account upgraded through 3-D Secure (2.14.1).
+      # Before 2.14.1 only the subscription events were handled: the plan was
+      # held back while the payment was incomplete, as above, and the event
+      # that followed the payment changed only the subscription's status,
+      # which isn't a new price. Those accounts kept their old plan and seat
+      # limit while Stripe billed them for the new one, and nothing since
+      # moves them: a renewal leaves the plan alone. Stripe won't send the
+      # upgrade's events again, so each needs a one-off repair: see
+      # scripts/README.md.
+      def invoice_paid(stripe_invoice)
         subscription = Subscription.find_by(stripe_subscription_id: stripe_invoice.subscription)
-        record_payment(subscription.account, stripe_invoice) if subscription
+        return unless subscription
+
+        record_payment(subscription.account, stripe_invoice)
+        return unless plan_change?(stripe_invoice)
+
+        if (plan = plan_paid_for(stripe_invoice))
+          subscription.update!(plan: plan.name, status: "active")
+          apply_plan(subscription.account, plan)
+        end
       end
 
       def apply_plan(account, plan)
         account.update!(plan: plan.name) unless account.plan == plan.name
+      end
+
+      # Stripe says why it made an invoice. A renewal's is subscription_cycle
+      # and, like a renewal's subscription event, leaves the plan alone.
+      def plan_change?(stripe_invoice)
+        stripe_invoice.billing_reason == "subscription_update"
+      end
+
+      # The plan an invoice charged for. An upgrade's invoice also carries a
+      # credit for the unused time on the old plan, with a negative amount.
+      def plan_paid_for(stripe_invoice)
+        charged = stripe_invoice.lines.data.select { |line| line.amount.positive? }
+        charged.filter_map { |line| Plan.for_price(line.price&.id) }.last
       end
 
       def record_payment(account, stripe_invoice)

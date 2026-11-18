@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2.14.1
+
+- Fixed: an upgrade whose payment needed card authentication (3-D Secure) never changed the account's plan. The subscription moved to the new price, but the account kept its old plan and seat limit. Accounts upgraded that way before this release still show their old plan and need a one-off repair: see scripts/README.md.
+
+## 2.14.0
+
+- Billing → Plan shows how many people are on the team and how many seats the plan allows.
+
 ## 2.13.1
 
 - Fixed: two invoices saved at the same moment could be given the same number.

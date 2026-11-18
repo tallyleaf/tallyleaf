@@ -5,6 +5,10 @@
 
 <section>
   <h2>Your plan: <%= current_account.current_plan %></h2>
+  <p>
+    <%= pluralize current_account.seats_used, "person" %> on the team,
+    <%= current_account.seat_limit ? "#{current_account.seat_limit} seats" : "unlimited seats" %> on this plan.
+  </p>
   <% if @subscription&.payment_pending? %>
     <p class="notice">Your last payment hasn't gone through yet. A plan change takes effect once it's paid.</p>
   <% end %>

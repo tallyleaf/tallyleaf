@@ -80,7 +80,18 @@ change `accounts.plan`; that follows from Stripe's webhooks, in
 - `customer.subscription.created` and `.updated` record the subscription's
   plan and status. When the price changed and the payment isn't pending, the
   account moves to the new plan.
-- `invoice.payment_succeeded` records the payment.
+- `invoice.paid` records the payment. When the invoice paid for a change of
+  plan (`billing_reason` `subscription_update`), the account moves to the plan
+  it paid for. An upgrade whose payment needs 3-D Secure takes effect here:
+  its subscription event arrives before the cardholder has authenticated
+  (2.14.1).
+
+A renewal never changes `accounts.plan`. Support sometimes puts an account on
+a plan by hand (a trial, a plan agreed with sales), and a renewal must not
+undo it. So `subscriptions.plan` and `accounts.plan` can differ: while a
+payment is pending, after a change by hand, and for accounts upgraded through
+3-D Secure before 2.14.1, which were left on their old plan and are repaired
+one by one (see Data repairs).
 
 Webhooks arrive at `POST /webhooks/stripe`, signed with the endpoint's secret
 (`credentials.stripe.webhook_secret`). Stripe can send an event twice or out
