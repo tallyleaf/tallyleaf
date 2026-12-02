@@ -17,6 +17,9 @@
     <tr>
       <th>Description</th>
       <th class="amount">Amount</th>
+      <% if @invoice.discounted? %>
+        <th class="amount">After <%= number_to_percentage @invoice.discount_percent, strip_insignificant_zeros: true %> discount</th>
+      <% end %>
     </tr>
   </thead>
   <tbody>
@@ -24,6 +27,9 @@
       <tr>
         <td><%= line.description %></td>
         <td class="amount"><%= number_to_currency line.amount %></td>
+        <% if @invoice.discounted? %>
+          <td class="amount"><%= number_to_currency line.net_amount %></td>
+        <% end %>
       </tr>
     <% end %>
   </tbody>

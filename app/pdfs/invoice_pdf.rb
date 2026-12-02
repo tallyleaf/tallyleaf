@@ -28,13 +28,25 @@ class InvoicePdf
     end
 
     def lines(pdf)
-      rows = [ [ "Description", "Amount" ] ]
-      rows += @invoice.line_items.map { |line| [ line.description, money(line.amount) ] }
+      rows = [ line_headings ] + @invoice.line_items.map { |line| line_row(line) }
 
       pdf.table(rows, header: true, width: pdf.bounds.width, cell_style: { borders: [ :bottom ], padding: [ 6, 4 ] }) do |table|
         table.row(0).font_style = :bold
         table.columns(1..-1).align = :right
       end
+    end
+
+    # With a discount, each line also shows its amount after it (#418).
+    def line_headings
+      headings = [ "Description", "Amount" ]
+      headings << "After #{discount_label} discount" if @invoice.discounted?
+      headings
+    end
+
+    def line_row(line)
+      cells = [ line.description, money(line.amount) ]
+      cells << money(line.net_amount) if @invoice.discounted?
+      cells
     end
 
     def totals(pdf)

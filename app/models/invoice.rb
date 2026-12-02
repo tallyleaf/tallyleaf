@@ -30,8 +30,10 @@ class Invoice < ApplicationRecord
     (subtotal * discount_rate).round(2)
   end
 
+  # Adds up the lines as shown, after the discount, so the total agrees with
+  # the discounted amount beside each line (#418).
   def total
-    (subtotal * (1 - discount_rate)).round(2)
+    (line_items.sum(&:net_amount) * (1 - discount_rate)).round(2)
   end
 
   def discounted?

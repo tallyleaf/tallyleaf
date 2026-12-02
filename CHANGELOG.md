@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.15.0
+
+- Invoices now show each line's discounted amount beside it, on the invoice page and the PDF (#418).
+
 ## 2.14.1
 
 - Fixed: an upgrade whose payment needed card authentication (3-D Secure) never changed the account's plan. The subscription moved to the new price, but the account kept its old plan and seat limit. Accounts upgraded that way before this release still show their old plan and need a one-off repair: see scripts/README.md.

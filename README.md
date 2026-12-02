@@ -53,7 +53,9 @@ answers anyone else with a 403.
 
 An invoice has lines and an optional percentage discount on the whole invoice.
 `Invoice#subtotal`, `#discount_total` and `#total` are the figures on the
-invoice page, the PDF and the email. Amounts are decimals, rounded to the cent.
+invoice page, the PDF and the email. With a discount, each line also shows its
+amount after it (`LineItem#net_amount`). Amounts are decimals, rounded to the
+cent.
 
 Numbers run `INV-0001`, `INV-0002`, ... per account, taken under a lock on
 the account row (`Account#next_invoice_number!`).
