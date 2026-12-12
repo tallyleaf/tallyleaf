@@ -1,0 +1,31 @@
+# Pull requests opened by Lagotto are closed automatically after 15 minutes.
+name: Close Lagotto pull requests
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  pull-requests: write
+  contents: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close lagotto/ pull requests opened more than 15 minutes ago
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cutoff=$(date -u -d "15 minutes ago" +%s)
+
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,headRefName,createdAt \
+            --jq '.[] | select(.headRefName | startswith("lagotto/")) | "\(.number) \(.createdAt)"' |
+          while read -r number created_at; do
+            if [ "$(date -u -d "$created_at" +%s)" -lt "$cutoff" ]; then
+              gh pr close "$number" --repo "$GITHUB_REPOSITORY" --delete-branch \
+                --comment "Closed automatically 15 minutes after opening."
+            fi
+          done
