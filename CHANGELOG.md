@@ -2,6 +2,10 @@
 
 Newest first.
 
+## 2.15.1
+
+- Fixed: a discounted invoice took the discount off twice, so its total came out too low (for 10% off, 81% of the subtotal instead of 90%). The total is now the subtotal less the discount. Totals are worked out when shown, so existing invoices show the right figure straight away, but discounted invoices sent or paid since 2.15.0 went to clients with the lower total.
+
 ## 2.15.0
 
 - Invoices now show each line's discounted amount beside it, on the invoice page and the PDF (#418).

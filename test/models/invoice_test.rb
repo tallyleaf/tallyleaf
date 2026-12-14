@@ -23,6 +23,15 @@ class InvoiceTest < ActiveSupport::TestCase
     assert_equal invoice.subtotal, invoice.total
   end
 
+  test "total with a discount takes the discount off once" do
+    invoice = Invoice.new(discount_percent: 10)
+    invoice.line_items.build(description: "Brand identity", amount: "800.00")
+    invoice.line_items.build(description: "Brand guidelines", amount: "400.00")
+
+    assert_equal BigDecimal("1080.00"), invoice.total
+    assert_equal invoice.subtotal - invoice.discount_total, invoice.total
+  end
+
   test "a new invoice takes the account's next number" do
     invoice = accounts(:bluegate).invoices.create!(client_name: "Kestrel Books")
 
